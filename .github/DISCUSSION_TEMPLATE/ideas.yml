@@ -1,0 +1,18 @@
+title: "[Idea] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Early ideas that are not ready to be an issue. Check [ROADMAP.md](https://github.com/Lourdhu02/llm-quantization-quality/blob/main/ROADMAP.md) for what is out of scope for v0.1.
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea
+      description: What should the project measure, publish or do differently, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Links or measurements that show the need.

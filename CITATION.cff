@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software or its published results, please cite it as below."
+type: software
+title: "LLM Quantization Quality"
+abstract: >-
+  A planned command-line tool and set of published tables that measure how much
+  quality quantised open language models lose against the full-precision model,
+  by comparing token probabilities with a published reference fingerprint.
+authors:
+  - alias: Lourdhu02
+repository-code: "https://github.com/Lourdhu02/llm-quantization-quality"
+license: Apache-2.0
+keywords:
+  - quantization
+  - large language models
+  - logprobs
+  - GGUF
+  - evaluation

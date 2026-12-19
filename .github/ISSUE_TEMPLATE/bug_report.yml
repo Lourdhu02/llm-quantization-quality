@@ -1,0 +1,53 @@
+name: Bug report
+description: Something in the tool does not work as documented
+title: "bug: "
+labels: ["type/bug", "status/needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues first. Do not post API keys, endpoint URLs with tokens, private prompts or security details.
+  - type: input
+    id: version
+    attributes:
+      label: Tool version or commit
+      placeholder: 0.1.0 or a commit hash
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: Server and version
+      placeholder: vLLM 0.x, llama.cpp server build, SGLang, MLX server, Ollama
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model, quant and fingerprint
+      description: Model id and revision, quant format and source, fingerprint and prompt-set version.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The command you ran and the smallest input that shows the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include the full error output.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system and Python version

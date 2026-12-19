@@ -1,0 +1,66 @@
+# Single source of truth for repository labels.
+# Apply with the GitHub CLI as described in docs/MAINTAINING.md.
+
+- name: type/bug
+  color: d73a4a
+  description: Something does not work as documented
+- name: type/feature
+  color: a2eeef
+  description: New behaviour or a new capability
+- name: type/docs
+  color: 0075ca
+  description: Documentation only
+- name: type/chore
+  color: cfd3d7
+  description: Maintenance, CI, dependencies or tooling
+
+- name: status/needs-triage
+  color: fbca04
+  description: Waiting for the maintainer to look at it
+- name: status/needs-info
+  color: f9d0c4
+  description: Waiting for the reporter to add information
+- name: status/accepted
+  color: 0e8a16
+  description: Agreed and ready to be worked on
+- name: status/blocked
+  color: b60205
+  description: Cannot progress until something else is done
+
+- name: area/fingerprint
+  color: 5319e7
+  description: Reference recorder and fingerprint format
+- name: area/formats
+  color: 5319e7
+  description: Quant formats such as GGUF, NVFP4, AWQ, AutoRound, EXL3 and MLX
+- name: area/servers
+  color: 5319e7
+  description: Server adapters for vLLM, SGLang, TensorRT-LLM and llama.cpp
+- name: area/comparison
+  color: 5319e7
+  description: Comparison client and scoring
+- name: area/results
+  color: 5319e7
+  description: Published results, submissions and the results page
+
+- name: good first issue
+  color: 7057ff
+  description: Small, well-described task for a first contribution
+- name: help wanted
+  color: 008672
+  description: The maintainer would welcome someone taking this
+- name: priority/high
+  color: e11d21
+  description: Handle before other work
+- name: breaking-change
+  color: b60205
+  description: Changes a public contract, fingerprint format or result schema
+- name: security
+  color: ee0701
+  description: Security fix or hardening
+- name: duplicate
+  color: cfd3d7
+  description: Already reported in another issue
+- name: wontfix
+  color: ffffff
+  description: Will not be done; the reason is in the comments

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/Lourdhu02/llm-quantization-quality/discussions
+    about: Ask about the method, servers or formats, or share what your server returns for logprobs.
+  - name: Report a vulnerability
+    url: https://github.com/Lourdhu02/llm-quantization-quality/security/advisories/new
+    about: Report security problems privately. Do not open a public issue.

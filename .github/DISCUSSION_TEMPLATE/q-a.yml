@@ -1,0 +1,23 @@
+title: "[Q&A] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Questions about the method, servers, formats or published results. Bugs go in issues. Do not post API keys or private prompts.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: Server and version, if relevant
+      placeholder: vLLM, llama.cpp server, SGLang, MLX server, Ollama
+  - type: textarea
+    id: context
+    attributes:
+      label: What you tried
+      description: For logprob reports, include the request settings and a short sample of the response.
+      render: text

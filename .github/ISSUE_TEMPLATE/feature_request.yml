@@ -1,0 +1,44 @@
+name: Feature request
+description: Propose a focused improvement with a concrete use case
+title: "feat: "
+labels: ["type/feature", "status/needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please wait for `status/accepted` before opening a pull request. Check [ROADMAP.md](https://github.com/Lourdhu02/llm-quantization-quality/blob/main/ROADMAP.md) for what is out of scope for v0.1. For a new quant format, use the quant format form instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and use case
+      description: What are you trying to measure or compare, and what blocks you?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: An example of the command or output you would expect.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Fingerprint
+        - Formats
+        - Servers
+        - Comparison and scoring
+        - Results
+        - Not sure
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: compat
+    attributes:
+      label: Compatibility
+      options:
+        - label: This would change the fingerprint format, prompt set or scoring, and needs an ADR.

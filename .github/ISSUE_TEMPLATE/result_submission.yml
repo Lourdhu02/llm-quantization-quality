@@ -1,0 +1,65 @@
+name: Result submission or correction
+description: Offer a measured result, or question a published one
+title: "result: "
+labels: ["area/results", "status/needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Planned: results will be submitted as data files by pull request and validated in CI. Until the tool exists, use this form to register a result you intend to submit or to question a published one. Rules: [docs/RESULTS.md](https://github.com/Lourdhu02/llm-quantization-quality/blob/main/docs/RESULTS.md). Do not include endpoint URLs or API keys.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - New result
+        - Correction to a published result
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model id and revision
+    validations:
+      required: true
+  - type: input
+    id: quant
+    attributes:
+      label: Quant format and source
+      description: Format, repository id and revision or file SHA-256, and settings such as bits and group size.
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: Server, version and settings
+      description: Include context length, KV cache data type and batch size.
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware
+      description: Accelerator, count, and driver or runtime version.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Fingerprint, prompt-set and tool versions
+  - type: textarea
+    id: details
+    attributes:
+      label: Result or correction
+      description: For a correction, link the published row and explain what is wrong.
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: Others can obtain this exact quant file.
+          required: true
+        - label: The model's licence allows publishing results derived from its outputs.
+          required: true

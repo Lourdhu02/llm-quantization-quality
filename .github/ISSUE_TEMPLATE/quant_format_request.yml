@@ -1,0 +1,51 @@
+name: Quant format request
+description: Ask for a quant format or server to be measured
+title: "format: "
+labels: ["area/formats", "type/feature", "status/needs-triage"]
+body:
+  - type: dropdown
+    id: format
+    attributes:
+      label: Format
+      options:
+        - GGUF
+        - NVFP4
+        - AWQ
+        - AutoRound
+        - EXL3
+        - MLX
+        - Other (describe below)
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: Server that runs it
+      description: Which server serves this format through an OpenAI-compatible endpoint, and its version.
+    validations:
+      required: true
+  - type: dropdown
+    id: logprobs
+    attributes:
+      label: Does that server return logprobs?
+      options:
+        - Yes, for prompt tokens as well as generated tokens
+        - Yes, with top alternatives, generated tokens only
+        - Yes, chosen token only
+        - "No"
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Links to the format's documentation, an example quant you would like measured, and why it matters to you.
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Help
+      options:
+        - label: I can run tests against this server and share the output.
