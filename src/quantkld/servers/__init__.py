@@ -6,6 +6,7 @@ from quantkld.servers.base import (
     ServerConnection,
     server_root,
 )
+from quantkld.servers.probe import ProbeReport, probe_server, suggest_server
 from quantkld.servers.registry import ADAPTERS, SERVER_NAMES, create_adapter
 
 __all__ = [
@@ -14,8 +15,11 @@ __all__ = [
     "Capabilities",
     "Mode",
     "PositionLogprobs",
+    "ProbeReport",
     "ServerAdapter",
     "ServerConnection",
     "create_adapter",
+    "probe_server",
     "server_root",
+    "suggest_server",
 ]
