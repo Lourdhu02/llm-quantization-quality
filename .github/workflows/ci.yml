@@ -43,6 +43,11 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run ruff check .
       - run: uv run mypy
+      - name: Validate result files
+        run: |
+          find results -name '*.json' -print0 | xargs -0 -r -n1 uv run quantkld validate
+          uv run quantkld fingerprints list --index fingerprints/index.json
+          uv run quantkld report results --out "$RUNNER_TEMP/site"
 
   test:
     needs: detect
