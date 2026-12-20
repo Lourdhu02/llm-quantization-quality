@@ -20,7 +20,7 @@ def percentile(sorted_values: Sequence[float], fraction: float) -> float:
     lower = math.floor(rank)
     upper = min(lower + 1, len(sorted_values) - 1)
     weight = rank - lower
-    return sorted_values[lower] * (1.0 - weight) + sorted_values[upper] * weight
+    return sorted_values[lower] + (sorted_values[upper] - sorted_values[lower]) * weight
 
 
 @dataclass

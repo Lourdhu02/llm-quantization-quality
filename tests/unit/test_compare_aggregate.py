@@ -77,3 +77,10 @@ def test_missing_actual_logprobs_are_left_out_of_perplexity() -> None:
 def test_empty_run_cannot_be_summarised() -> None:
     with pytest.raises(InvalidRunError, match="no scored positions"):
         summarise([PromptTotals(prompt_id="a", group="code")], k=20)
+
+
+def test_percentile_of_equal_values_returns_that_value_exactly() -> None:
+    value = 0.1 + 0.2
+    values = [value] * 7
+    for fraction in (0.025, 0.5, 0.975, 0.99):
+        assert percentile(values, fraction) == value
