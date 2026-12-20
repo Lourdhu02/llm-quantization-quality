@@ -173,3 +173,46 @@ class FakeVllm(FakeServer):
         else:
             tokens = tokenize_text(body["prompt"], body.get("add_special_tokens", True))
         return json_response({"count": len(tokens), "max_model_len": 8192, "tokens": tokens})
+
+
+class FakeSglang(FakeServer):
+    def __init__(self, model: FakeModel, return_named_rows: bool = True) -> None:
+        super().__init__(model)
+        self.return_named_rows = return_named_rows
+        self.routes = {
+            ("POST", "/generate"): self.generate,
+            ("GET", "/get_server_info"): lambda _: json_response({"version": "1.0.0"}),
+            ("POST", "/tokenize"): self.tokenize,
+        }
+
+    def generate(self, body: dict[str, Any]) -> httpx.Response:
+        ids = body["input_ids"]
+        k = body["top_logprobs_num"]
+        rows = body.get("token_ids_logprob_rows")
+        token_logprobs: list[Any] = [[None, ids[0], None]]
+        top_logprobs: list[Any] = [None]
+        named_logprobs: list[Any] = [None]
+        for position in range(1, len(ids)):
+            distribution = self.model.distribution(ids[:position])
+            token_logprobs.append([distribution[ids[position]], ids[position], None])
+            top_logprobs.append(
+                [[logprob, token_id, None] for token_id, logprob in top_entries(distribution, k)]
+            )
+            row = rows[position] if rows else []
+            named_logprobs.append(
+                [[distribution[token_id], token_id, None] for token_id in row] or None
+            )
+        meta: dict[str, Any] = {
+            "id": "synthetic",
+            "prompt_tokens": len(ids),
+            "completion_tokens": 0,
+            "input_token_logprobs": token_logprobs,
+            "input_top_logprobs": top_logprobs,
+        }
+        if rows is not None and self.return_named_rows:
+            meta["input_token_ids_logprobs"] = named_logprobs
+        return json_response({"text": "", "meta_info": meta})
+
+    def tokenize(self, body: dict[str, Any]) -> httpx.Response:
+        tokens = tokenize_text(body["prompt"], body.get("add_special_tokens", True))
+        return json_response({"tokens": tokens, "count": len(tokens), "max_model_len": 8192})
