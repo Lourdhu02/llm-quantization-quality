@@ -130,8 +130,8 @@ class FakeVllm(FakeServer):
         return entry
 
     def completions(self, body: dict[str, Any]) -> httpx.Response:
-        k = body["prompt_logprobs"]
-        if k > self.max_logprobs:
+        k = body.get("prompt_logprobs")
+        if k is not None and k > self.max_logprobs:
             return json_response(
                 {
                     "error": {
@@ -143,8 +143,10 @@ class FakeVllm(FakeServer):
                 400,
             )
         prompt = body["prompt"]
-        prompt_logprobs: list[Any] = [None]
-        prompt_logprobs += [self.prompt_entry(prompt, i, k) for i in range(1, len(prompt))]
+        prompt_logprobs: list[Any] | None = None
+        if k is not None:
+            prompt_logprobs = [None]
+            prompt_logprobs += [self.prompt_entry(prompt, i, k) for i in range(1, len(prompt))]
         return json_response(
             {
                 "id": "cmpl-synthetic",
@@ -171,8 +173,10 @@ class FakeVllm(FakeServer):
                 body.get("add_generation_prompt", True),
                 body.get("continue_final_message", False),
             )
-        else:
+        elif "prompt" in body:
             tokens = tokenize_text(body["prompt"], body.get("add_special_tokens", True))
+        else:
+            return json_response({"error": {"message": "Field required: prompt"}}, 400)
         return json_response({"count": len(tokens), "max_model_len": 8192, "tokens": tokens})
 
 
