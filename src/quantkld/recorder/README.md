@@ -8,4 +8,4 @@ Implements: [comparison-spec.md](../../../docs/specs/comparison-spec.md#recordin
 
 Naming: Used by `quantkld record` and `quantkld noise-floor` only.
 
-Tests: unit tests in [tests/unit/](../../../tests/unit/README.md); tests against recorded server replies in [tests/integration/](../../../tests/integration/README.md).
+Tests: unit tests in [tests/unit/](../../../tests/unit/); tests against recorded server replies in [tests/integration/](../../../tests/integration/README.md).

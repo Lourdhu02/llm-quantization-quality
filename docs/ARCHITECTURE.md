@@ -63,13 +63,13 @@ Planned layout. Each folder has a README saying what will go there.
 | [src/quantkld/fingerprint/](../src/quantkld/fingerprint/README.md) | Fingerprint read, write and verify | [FINGERPRINT-FORMAT.md](FINGERPRINT-FORMAT.md) |
 | [src/quantkld/compare/](../src/quantkld/compare/README.md) | Scoring and valid-run checks | [comparison-spec.md](specs/comparison-spec.md) |
 | [src/quantkld/report/](../src/quantkld/report/README.md) | Result files, tables, static page | [RESULTS.md](RESULTS.md) |
-| [src/quantkld/cli/](../src/quantkld/cli/README.md) | The `quantkld` command | [cli-spec.md](specs/cli-spec.md) |
+| [src/quantkld/cli/](../src/quantkld/cli/) | The `quantkld` command | [cli-spec.md](specs/cli-spec.md) |
 | [prompts/](../prompts/README.md) | Published prompt sets | [prompt-set-spec.md](specs/prompt-set-spec.md) |
 | [fingerprints/](../fingerprints/README.md) | Fingerprint index and cards, not the files | [FINGERPRINT-FORMAT.md](FINGERPRINT-FORMAT.md) |
 | [results/](../results/README.md) | Submitted result files | [RESULTS.md](RESULTS.md) |
 | [schemas/](../schemas/README.md) | Result and manifest schemas | [RESULTS.md](RESULTS.md) |
 | [site/](../site/README.md) | Generated static results page | [RESULTS.md](RESULTS.md) |
-| [tests/](../tests/README.md) | Unit, integration and fixtures | [TESTING.md](TESTING.md) |
+| [tests/](../tests/) | Unit, integration and fixtures | [TESTING.md](TESTING.md) |
 | [examples/](../examples/README.md) | Walkthroughs | [cli-spec.md](specs/cli-spec.md) |
 | [scripts/](../scripts/README.md) | Maintainer helpers | [MAINTAINING.md](MAINTAINING.md) |
 

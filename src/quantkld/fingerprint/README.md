@@ -8,4 +8,4 @@ Implements: [FINGERPRINT-FORMAT.md](../../../docs/FINGERPRINT-FORMAT.md) and [AD
 
 Naming: Readers for an older format major version stay for one minor tool release after a new major ([docs/RELEASES.md](../../../docs/RELEASES.md)).
 
-Tests: unit tests in [tests/unit/](../../../tests/unit/README.md); tests against recorded server replies in [tests/integration/](../../../tests/integration/README.md).
+Tests: unit tests in [tests/unit/](../../../tests/unit/); tests against recorded server replies in [tests/integration/](../../../tests/integration/README.md).

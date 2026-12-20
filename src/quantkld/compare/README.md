@@ -8,4 +8,4 @@ Implements: [comparison-spec.md](../../../docs/specs/comparison-spec.md) and [AD
 
 Naming: All arithmetic in float64. Every change here needs a golden-file update and, if it changes published numbers, an ADR ([docs/TESTING.md](../../../docs/TESTING.md)).
 
-Tests: unit tests in [tests/unit/](../../../tests/unit/README.md); tests against recorded server replies in [tests/integration/](../../../tests/integration/README.md).
+Tests: unit tests in [tests/unit/](../../../tests/unit/); tests against recorded server replies in [tests/integration/](../../../tests/integration/README.md).

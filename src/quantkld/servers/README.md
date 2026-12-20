@@ -8,4 +8,4 @@ Implements: [server-adapter-contract.md](../../../docs/specs/server-adapter-cont
 
 Naming: One file per adapter, named after the adapter (`vllm`, `sglang`, `trtllm`, `llamacpp`). Recorded responses for tests go in [tests/fixtures/servers/](../../../tests/fixtures/README.md).
 
-Tests: unit tests in [tests/unit/](../../../tests/unit/README.md); tests against recorded server replies in [tests/integration/](../../../tests/integration/README.md).
+Tests: unit tests in [tests/unit/](../../../tests/unit/); tests against recorded server replies in [tests/integration/](../../../tests/integration/README.md).
