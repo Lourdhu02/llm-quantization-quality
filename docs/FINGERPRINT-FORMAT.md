@@ -73,7 +73,7 @@ No API keys, endpoint URLs, host names or user paths are stored anywhere in the 
 ## Hosting and index
 
 - Fingerprints are hosted as Hugging Face datasets or GitHub release assets, never in the Git history.
-- [fingerprints/](../fingerprints/README.md) holds the index (`index.yaml`) and one card per fingerprint. Ids are `<model-short-name>@<prompt-set>`.
+- [fingerprints/](../fingerprints/README.md) holds the index (`index.json`) and one card per fingerprint. Ids are `<model-short-name>@<prompt-set>`.
 
 ## Open questions
 
