@@ -2,6 +2,7 @@ import httpx
 
 from quantkld.errors import UsageError
 from quantkld.servers.base import ServerAdapter, ServerConnection
+from quantkld.servers.llamacpp import LlamacppAdapter
 from quantkld.servers.sglang import SglangAdapter
 from quantkld.servers.trtllm import TrtllmAdapter
 from quantkld.servers.vllm import VllmAdapter
@@ -10,6 +11,7 @@ ADAPTERS: dict[str, type[ServerAdapter]] = {
     "vllm": VllmAdapter,
     "sglang": SglangAdapter,
     "trtllm": TrtllmAdapter,
+    "llamacpp": LlamacppAdapter,
 }
 SERVER_NAMES = tuple(ADAPTERS)
 

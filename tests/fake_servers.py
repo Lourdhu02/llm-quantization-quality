@@ -1,5 +1,6 @@
 import hashlib
 import json
+import math
 import random
 from collections.abc import Callable, Sequence
 from typing import Any
@@ -266,3 +267,40 @@ class FakeTrtllm(FakeServer):
                 ],
             }
         )
+
+
+class FakeLlamacpp(FakeServer):
+    def __init__(self, model: FakeModel, use_probabilities: bool = False) -> None:
+        super().__init__(model)
+        self.use_probabilities = use_probabilities
+        self.routes = {
+            ("POST", "/completion"): self.completion,
+            ("GET", "/props"): lambda _: json_response({"build_info": "b7000-synthetic"}),
+            ("POST", "/tokenize"): self.tokenize,
+        }
+
+    def alternative(self, token_id: int, logprob: float) -> dict[str, Any]:
+        entry: dict[str, Any] = {"id": token_id, "token": f"t{token_id}", "bytes": [116]}
+        if self.use_probabilities:
+            entry["prob"] = math.exp(logprob)
+        else:
+            entry["logprob"] = logprob
+        return entry
+
+    def completion(self, body: dict[str, Any]) -> httpx.Response:
+        distribution = self.model.distribution(body["prompt"])
+        top = top_entries(distribution, body["n_probs"])
+        first = self.alternative(*top[0])
+        key = "top_probs" if self.use_probabilities else "top_logprobs"
+        first[key] = [self.alternative(token_id, logprob) for token_id, logprob in top]
+        return json_response(
+            {
+                "content": first["token"],
+                "tokens": [],
+                "stop": True,
+                "completion_probabilities": [first],
+            }
+        )
+
+    def tokenize(self, body: dict[str, Any]) -> httpx.Response:
+        return json_response({"tokens": tokenize_text(body["content"], body["add_special"])})
