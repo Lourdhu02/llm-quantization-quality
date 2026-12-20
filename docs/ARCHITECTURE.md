@@ -61,7 +61,7 @@ Planned layout. Each folder has a README saying what will go there.
 | [src/quantkld/servers/](../src/quantkld/servers/) | Server adapters and capability probe | [server-adapter-contract.md](specs/server-adapter-contract.md) |
 | [src/quantkld/recorder/](../src/quantkld/recorder/README.md) | Reference recorder and noise floor | [comparison-spec.md](specs/comparison-spec.md) |
 | [src/quantkld/fingerprint/](../src/quantkld/fingerprint/) | Fingerprint read, write and verify | [FINGERPRINT-FORMAT.md](FINGERPRINT-FORMAT.md) |
-| [src/quantkld/compare/](../src/quantkld/compare/README.md) | Scoring and valid-run checks | [comparison-spec.md](specs/comparison-spec.md) |
+| [src/quantkld/compare/](../src/quantkld/compare/) | Scoring and valid-run checks | [comparison-spec.md](specs/comparison-spec.md) |
 | [src/quantkld/report/](../src/quantkld/report/README.md) | Result files, tables, static page | [RESULTS.md](RESULTS.md) |
 | [src/quantkld/cli/](../src/quantkld/cli/) | The `quantkld` command | [cli-spec.md](specs/cli-spec.md) |
 | [prompts/](../prompts/README.md) | Published prompt sets | [prompt-set-spec.md](specs/prompt-set-spec.md) |
