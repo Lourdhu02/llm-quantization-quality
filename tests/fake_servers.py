@@ -216,3 +216,53 @@ class FakeSglang(FakeServer):
     def tokenize(self, body: dict[str, Any]) -> httpx.Response:
         tokens = tokenize_text(body["prompt"], body.get("add_special_tokens", True))
         return json_response({"tokens": tokens, "count": len(tokens), "max_model_len": 8192})
+
+
+class FakeTrtllm(FakeServer):
+    def __init__(self, model: FakeModel, string_keys: bool = False) -> None:
+        super().__init__(model)
+        self.string_keys = string_keys
+        self.routes = {
+            ("POST", "/v1/completions"): self.completions,
+            ("GET", "/version"): lambda _: json_response({"version": "1.3.0"}),
+        }
+
+    def key(self, token_id: int) -> str:
+        return f"t{token_id}" if self.string_keys else f"token_id:{token_id}"
+
+    def completions(self, body: dict[str, Any]) -> httpx.Response:
+        prompt = body["prompt"]
+        k = body["logprobs"]
+        tokens = [self.key(token_id) for token_id in prompt]
+        token_logprobs: list[Any] = [None]
+        top_logprobs: list[Any] = [None]
+        for position in range(1, len(prompt)):
+            distribution = self.model.distribution(prompt[:position])
+            token_logprobs.append(distribution[prompt[position]])
+            top_logprobs.append(
+                {self.key(token_id): logprob for token_id, logprob in top_entries(distribution, k)}
+            )
+        final = self.model.distribution(prompt)
+        generated, generated_logprob = top_entries(final, 1)[0]
+        tokens.append(self.key(generated))
+        token_logprobs.append(generated_logprob)
+        top_logprobs.append({self.key(generated): generated_logprob})
+        return json_response(
+            {
+                "id": "cmpl-synthetic",
+                "object": "text_completion",
+                "choices": [
+                    {
+                        "index": 0,
+                        "text": "",
+                        "logprobs": {
+                            "tokens": tokens,
+                            "token_logprobs": token_logprobs,
+                            "top_logprobs": top_logprobs,
+                            "text_offset": list(range(len(tokens))),
+                        },
+                        "finish_reason": "length",
+                    }
+                ],
+            }
+        )
