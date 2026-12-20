@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Lourdhu02/llm-quantization-quality/schemas/result-0.schema.json",
+  "title": "quantkld result file, format 0.x",
+  "type": "object",
+  "required": [
+    "kind", "result_format", "tool_version", "measured", "status", "partial", "valid",
+    "problems", "submitter", "model", "quant", "server", "hardware", "fingerprint",
+    "prompt_set", "k", "checks", "metrics", "inside_noise_floor"
+  ],
+  "properties": {
+    "kind": {"const": "quantkld-result"},
+    "result_format": {"type": "string", "pattern": "^0\\.[0-9]+$"},
+    "tool_version": {"type": "string"},
+    "measured": {"type": "string", "format": "date"},
+    "status": {"enum": ["reference", "reproduced", "submitted", "retracted"]},
+    "retraction_reason": {"type": ["string", "null"]},
+    "partial": {"type": "boolean"},
+    "valid": {"type": "boolean"},
+    "problems": {"type": "array", "items": {"type": "string"}},
+    "submitter": {"type": ["string", "null"]},
+    "model": {
+      "type": "object",
+      "required": ["id", "revision", "precision", "licence"],
+      "properties": {
+        "id": {"type": "string"},
+        "revision": {"type": "string"},
+        "precision": {"type": "string"},
+        "licence": {"type": "string"}
+      }
+    },
+    "quant": {
+      "type": "object",
+      "required": ["format", "source", "id", "settings"],
+      "properties": {
+        "format": {"enum": ["FP8", "NVFP4", "AWQ", "GPTQ", "AutoRound", "GGUF", null]},
+        "source": {"type": ["string", "null"]},
+        "id": {"type": "string"},
+        "settings": {"$ref": "#/$defs/stringMap"}
+      }
+    },
+    "server": {
+      "type": "object",
+      "required": ["name", "version", "mode", "settings"],
+      "properties": {
+        "name": {"enum": ["vllm", "sglang", "trtllm", "llamacpp"]},
+        "version": {"type": ["string", "null"]},
+        "mode": {"enum": ["prompt", "per_position"]},
+        "settings": {"$ref": "#/$defs/stringMap"}
+      }
+    },
+    "hardware": {"type": ["string", "null"]},
+    "fingerprint": {
+      "type": "object",
+      "required": ["id", "manifest_sha256", "format_version", "k_ref", "noise_floor"],
+      "properties": {
+        "id": {"type": "string"},
+        "manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "format_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+        "k_ref": {"type": "integer", "minimum": 64},
+        "noise_floor": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/noiseFloor"}]}
+      }
+    },
+    "prompt_set": {
+      "type": "object",
+      "required": ["name", "version", "sha256"],
+      "properties": {
+        "name": {"type": "string"},
+        "version": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "k": {"type": "integer", "minimum": 1},
+    "checks": {"$ref": "#/$defs/stringMap"},
+    "metrics": {
+      "type": "object",
+      "required": ["overall", "groups"],
+      "properties": {
+        "overall": {"$ref": "#/$defs/summary"},
+        "groups": {"type": "object", "additionalProperties": {"$ref": "#/$defs/summary"}}
+      }
+    },
+    "inside_noise_floor": {"type": ["boolean", "null"]}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "stringMap": {"type": "object", "additionalProperties": {"type": "string"}},
+    "noiseFloor": {
+      "type": "object",
+      "required": ["k", "mean_kld", "ci95", "server", "measured"],
+      "properties": {
+        "k": {"type": "integer", "minimum": 1},
+        "mean_kld": {"type": "number"},
+        "ci95": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+        "server": {"type": "string"},
+        "server_version": {"type": ["string", "null"]},
+        "measured": {"type": "string"}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "prompts", "positions", "mean_kld", "mean_kld_ci95", "kld_p99", "top1_agreement",
+        "ppl_ratio", "coverage", "missing_ids", "floored_positions", "floored_share",
+        "actual_missing"
+      ],
+      "properties": {
+        "prompts": {"type": "integer", "minimum": 1},
+        "positions": {"type": "integer", "minimum": 1},
+        "mean_kld": {"type": "number"},
+        "mean_kld_ci95": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+        "kld_p99": {"type": "number"},
+        "top1_agreement": {"type": "number", "minimum": 0, "maximum": 1},
+        "ppl_ratio": {"type": ["number", "null"]},
+        "coverage": {"type": "number", "minimum": 0, "maximum": 1},
+        "missing_ids": {"type": "integer", "minimum": 0},
+        "floored_positions": {"type": "integer", "minimum": 0},
+        "floored_share": {"type": "number", "minimum": 0, "maximum": 1},
+        "actual_missing": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

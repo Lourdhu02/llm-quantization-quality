@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Lourdhu02/llm-quantization-quality/schemas/fingerprint-manifest-0.schema.json",
+  "title": "quantkld fingerprint manifest, format 0.x",
+  "type": "object",
+  "required": [
+    "format_version", "id", "model", "tokenizer", "chat_template", "prompt_set", "server",
+    "sampling", "k_ref", "logprob_base", "logprob_mode", "scored_tokens", "batch_invariant",
+    "noise_floor", "hardware", "created", "recorder_version", "counts", "files"
+  ],
+  "properties": {
+    "format_version": {"type": "string", "pattern": "^0\\.[0-9]+$"},
+    "id": {"type": "string"},
+    "model": {
+      "type": "object",
+      "required": ["id", "revision", "precision", "licence"],
+      "properties": {
+        "id": {"type": "string"},
+        "revision": {"type": "string"},
+        "precision": {"type": "string"},
+        "licence": {"type": "string"}
+      }
+    },
+    "tokenizer": {
+      "type": "object",
+      "required": ["sha256", "probe_text", "probe_ids"],
+      "properties": {
+        "id": {"type": ["string", "null"]},
+        "revision": {"type": ["string", "null"]},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "probe_text": {"type": "string", "minLength": 1},
+        "probe_ids": {"type": "array", "items": {"type": "integer", "minimum": 0}}
+      }
+    },
+    "chat_template": {
+      "type": "object",
+      "required": ["sha256"],
+      "properties": {"sha256": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha256"}]}}
+    },
+    "prompt_set": {
+      "type": "object",
+      "required": ["name", "version", "sha256"],
+      "properties": {
+        "name": {"type": "string"},
+        "version": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "server": {
+      "type": "object",
+      "required": ["name", "version", "settings"],
+      "properties": {
+        "name": {"type": "string"},
+        "version": {"type": ["string", "null"]},
+        "settings": {"type": "object", "additionalProperties": {"type": "string"}}
+      }
+    },
+    "sampling": {"type": "object"},
+    "k_ref": {"type": "integer", "minimum": 64},
+    "logprob_base": {"const": "e"},
+    "logprob_mode": {"const": "raw"},
+    "scored_tokens": {"const": "prompt"},
+    "batch_invariant": {"type": "boolean"},
+    "noise_floor": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "required": ["k", "mean_kld", "ci95", "server", "measured"],
+          "properties": {
+            "k": {"type": "integer", "minimum": 1},
+            "mean_kld": {"type": "number"},
+            "ci95": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+            "server": {"type": "string"},
+            "server_version": {"type": ["string", "null"]},
+            "measured": {"type": "string"}
+          }
+        }
+      ]
+    },
+    "hardware": {"type": ["string", "null"]},
+    "created": {"type": "string"},
+    "recorder_version": {"type": "string"},
+    "counts": {
+      "type": "object",
+      "required": ["prompts", "scored_positions"],
+      "properties": {
+        "prompts": {"type": "integer", "minimum": 0},
+        "scored_positions": {"type": "integer", "minimum": 0}
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["path", "sha256", "bytes"],
+        "properties": {
+          "path": {"type": "string", "pattern": "^(prompts\\.parquet|topk-[0-9]{5}\\.parquet)$"},
+          "sha256": {"$ref": "#/$defs/sha256"},
+          "bytes": {"type": "integer", "minimum": 0}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}
