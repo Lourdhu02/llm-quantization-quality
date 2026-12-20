@@ -1,0 +1,8 @@
+{
+  "id": "code-001",
+  "group": "code",
+  "kind": "text",
+  "source": "Written for the project as a synthetic example",
+  "licence": "CC-BY-4.0",
+  "text": "def moving_average(values, window):\n    if window <= 0:\n        raise ValueError(\"window must be positive\")\n    total = 0.0\n    result = []\n    for index, value in enumerate(values):\n        total += value\n        if index >= window:\n            total -= values[index - window]\n        if index + 1 >= window:\n            result.append(total / window)\n    return result\n"
+}

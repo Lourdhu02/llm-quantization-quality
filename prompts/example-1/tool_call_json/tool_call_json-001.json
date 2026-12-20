@@ -1,0 +1,27 @@
+{
+  "id": "tool_call_json-001",
+  "group": "tool_call_json",
+  "kind": "chat",
+  "source": "Written for the project as a synthetic example",
+  "licence": "CC-BY-4.0",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_weather",
+        "description": "Current weather for a city",
+        "parameters": {
+          "type": "object",
+          "properties": {"city": {"type": "string"}},
+          "required": ["city"]
+        }
+      }
+    }
+  ],
+  "messages": [
+    {"role": "user", "content": "Is it raining in Lisbon?"},
+    {"role": "assistant", "content": "{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Lisbon\"}}"},
+    {"role": "tool", "content": "{\"city\": \"Lisbon\", \"condition\": \"light rain\", \"temperature_c\": 14}"},
+    {"role": "assistant", "content": "Yes, there is light rain in Lisbon and it is 14 degrees Celsius."}
+  ]
+}

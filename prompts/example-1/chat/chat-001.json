@@ -1,0 +1,13 @@
+{
+  "id": "chat-001",
+  "group": "chat",
+  "kind": "chat",
+  "source": "Written for the project as a synthetic example",
+  "licence": "CC-BY-4.0",
+  "messages": [
+    {"role": "user", "content": "What is the boiling point of water at sea level?"},
+    {"role": "assistant", "content": "At sea level, water boils at 100 degrees Celsius, which is 212 degrees Fahrenheit."},
+    {"role": "user", "content": "And on a high mountain?"},
+    {"role": "assistant", "content": "It boils at a lower temperature, because the air pressure is lower. At about 3,000 metres it is roughly 90 degrees Celsius."}
+  ]
+}
