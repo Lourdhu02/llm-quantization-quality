@@ -53,7 +53,7 @@ The tables show the status of every row.
 3. CI validates the schema, checksums and versions. It runs with read-only permissions and does not execute anything from the submission.
 4. The maintainer reviews as described in [MAINTAINING.md](MAINTAINING.md) and decides whether to publish, as [GOVERNANCE.md](../GOVERNANCE.md) sets out.
 
-Before the tool exists, the result submission issue form collects interest and metadata only.
+Until the first fingerprint is published, the result submission issue form collects interest and metadata only. The result file format is described by [schemas/result-0.schema.json](../schemas/result-0.schema.json); `quantkld validate` applies the schema and the rules above.
 
 ## Licence of result data
 

@@ -1,6 +1,6 @@
 # Development
 
-There is no code yet. The commands below apply once `pyproject.toml` and `uv.lock` exist; until then CI skips every Python job.
+The package lives in `src/quantkld/` and is built with `uv_build`. `pyproject.toml` holds the tool settings for ruff, mypy (strict) and pytest; `uv.lock` pins every dependency.
 
 ## Tooling
 
@@ -12,7 +12,7 @@ There is no code yet. The commands below apply once `pyproject.toml` and `uv.loc
 | [pytest](https://docs.pytest.org/) | Tests |
 | [lychee](https://lychee.cli.rs/) | Relative link checks in Markdown |
 
-Supported Python versions: 3.11, 3.12 and 3.13, on Linux, Windows and macOS. `pyproject.toml` must set `[tool.mypy] files` so that `uv run mypy` needs no arguments.
+Supported Python versions: 3.11, 3.12 and 3.13, on Linux, Windows and macOS. `.python-version` selects 3.11 for local work so that code stays compatible with the oldest supported version. `[tool.mypy] files` covers `src` and `tests`, so `uv run mypy` needs no arguments.
 
 ## Setup
 
@@ -20,7 +20,9 @@ Supported Python versions: 3.11, 3.12 and 3.13, on Linux, Windows and macOS. `py
 uv sync
 ```
 
-This creates `.venv/` from `uv.lock`, including development dependencies. Do not install the project with `pip` into a global environment.
+This creates `.venv/` from `uv.lock`, including the `dev` group (pytest, ruff, mypy and jsonschema), and installs the `quantkld` command into it. Run it with `uv run quantkld --help`. Do not install the project with `pip` into a global environment.
+
+Runtime dependencies are kept to `httpx` and `pyarrow`. Adding one needs a reason in the pull request.
 
 Change dependencies with `uv add <package>` or `uv add --dev <package>`, and commit `pyproject.toml` and `uv.lock` together. Update one package with `uv lock --upgrade-package <package>`.
 
@@ -34,12 +36,16 @@ uv run ruff format --check .
 uv run ruff check .
 uv run mypy
 uv run pytest
+uv run quantkld fingerprints list --index fingerprints/index.json
+uv run quantkld report results --out site
 lychee --offline --no-progress './**/*.md'
 ```
 
+The last two `quantkld` commands are the result and index checks CI runs. `report` writes `site/results.md` and `site/index.html`; do not commit them by hand.
+
 Fix formatting and simple lint problems with `uv run ruff format .` and `uv run ruff check --fix .`. Build the package locally with `uv build`.
 
-Tests that need a live model server are not part of the default run. See [TESTING.md](TESTING.md).
+Tests that need a live model server are marked `live` and are not part of the default run; `uv run pytest -m live` selects them. See [TESTING.md](TESTING.md).
 
 ## Branches and parallel work
 

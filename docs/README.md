@@ -1,6 +1,6 @@
 # Documentation
 
-Status labels: **Proposed** and **Draft** documents describe plans that the week-38 test may change. Nothing in them is built yet.
+Status labels: **Proposed** and **Draft** documents describe plans that the week-38 test may change. Version 0.1.0.dev0 of `quantkld` implements the specs, the fingerprint format and the result file; none of it has been validated against real servers yet.
 
 ## Method and data
 

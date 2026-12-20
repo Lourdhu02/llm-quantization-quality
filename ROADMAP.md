@@ -29,13 +29,13 @@ If neither vLLM nor SGLang returns usable prompt-token probabilities, this proje
 
 ## Milestone 2: first version (weeks 39 to 48, about 70 hours)
 
-- [ ] The `quantkld` command with vLLM, SGLang and TensorRT-LLM adapters, and llama.cpp per-position mode if it passed the test ([CLI spec](docs/specs/cli-spec.md)).
-- [ ] Scoring against a reference fingerprint ([comparison spec](docs/specs/comparison-spec.md)).
+- [x] The `quantkld` command with vLLM, SGLang and TensorRT-LLM adapters, and llama.cpp per-position mode if it passed the test ([CLI spec](docs/specs/cli-spec.md)). Code and tests with simulated replies exist; validation on real servers waits for the week-38 test.
+- [x] Scoring against a reference fingerprint ([comparison spec](docs/specs/comparison-spec.md)).
 - [ ] Prompt set `core-1`: code, chat, tool-call JSON and long documents ([prompt-set spec](docs/specs/prompt-set-spec.md)).
 - [ ] Reference fingerprints for about six models, at least one 100B-class.
 - [ ] About 60 measured quants across FP8, NVFP4, AWQ, GPTQ, AutoRound and GGUF.
-- [ ] A static results page.
-- [ ] Submissions by pull request, validated in CI.
+- [ ] A static results page. The generator exists (`quantkld report`); the page waits for results.
+- [ ] Submissions by pull request, validated in CI. CI already runs `quantkld validate` and `quantkld report` on `results/`; the first real submission is still to come.
 - [ ] README with the results table at the top.
 
 ## Milestone 3: launch (week 49)

@@ -34,12 +34,12 @@ The maintainer agrees a disclosure date with the reporter, publishes a GitHub se
 
 ## Threats specific to this project
 
-These apply once the tool exists, and are design requirements now.
+These are design requirements for every change; version 0.1.0.dev0 implements them.
 
 - **Untrusted fingerprint and result files.** Fingerprints and result files come from the internet and from pull requests. The tool must read them as plain data, check their declared size and format version before loading, and reject anything else. See [docs/FINGERPRINT-FORMAT.md](docs/FINGERPRINT-FORMAT.md).
 - **No pickle, ever.** The tool, the recorder and CI never deserialise pickle files or formats that can run code when loaded, including `torch.load` without `weights_only`, `joblib` and NumPy object arrays. A fingerprint or submission in such a format is rejected, not converted.
-- **Model server endpoints.** The tool sends the prompt set to whatever endpoint the user gives it. It should not follow redirects to other hosts, and the user should know that a hosted endpoint receives every prompt.
-- **API keys.** Keys are read from the environment, never accepted as a value inside a fingerprint or result file, and never written to reports, logs or submissions. Endpoint URLs are removed from result files before submission.
+- **Model server endpoints.** The tool sends the prompt set to whatever endpoint the user gives it. It does not follow redirects from a model server, and the user should know that a hosted endpoint receives every prompt.
+- **API keys.** Keys are read from the environment, never accepted as a value inside a fingerprint or result file, and never written to reports, logs or submissions. Endpoint URLs are never written to result files, and `quantkld validate` rejects a result that contains a URL or a local path.
 - **Result submissions in CI.** Validation of submitted results runs on `pull_request`, not `pull_request_target`, with read-only permissions and no secrets.
 - **Release artefacts.** Packages are published from a tagged GitHub Actions run through PyPI trusted publishing, with a build provenance attestation. A package that does not verify against this repository is not ours.
 

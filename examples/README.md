@@ -1,6 +1,6 @@
 # examples
 
-Short, copyable walkthroughs will live here once the tool exists. None exist yet.
+Short, copyable walkthroughs will live here once each has been checked against a real server. None exist yet; the commands in the [README](../README.md#usage) show the basic flow.
 
 Planned examples:
 

@@ -4,7 +4,7 @@ Measure how much quality a quantised open model loses against its full-precision
 
 ![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)
 
-> **Status: pre-release, planning.** There is no code or release yet. Research on 18 December 2026 found that vLLM, SGLang and TensorRT-LLM return the probabilities the method needs. The next step is a 2-hour test that confirms this on real servers (see [ROADMAP.md](ROADMAP.md)). If it fails, this project stops.
+> **Status: v0.1 code implemented, not yet validated against real servers.** The `quantkld` command, the fingerprint files, the server adapters and the scoring exist and are tested with synthetic data and simulated server replies only. No reference fingerprint or result is published yet. Research on 18 December 2026 found that vLLM, SGLang and TensorRT-LLM return the probabilities the method needs; a 2-hour test on real servers confirms this next (see [ROADMAP.md](ROADMAP.md)). If it fails, this project stops.
 
 ## The problem
 
@@ -17,28 +17,62 @@ Open models are distributed as quants in several competing formats: GGUF, NVFP4,
 
 Marks: `[V]` page opened, `[S]` search summary only, `[I]` inference.
 
-## What v0.1 will do
+## What v0.1 does
 
-Planned for the first version (about 70 hours, weeks 39 to 48):
+Built (version 0.1.0.dev0, not released):
 
-- Record the full-precision model's token probabilities on a fixed, versioned prompt set (code, chat, tool-call JSON and long documents). That record is the reference fingerprint.
-- Publish the fingerprint, which is small, so anyone can compare a quant on their own hardware without loading the reference weights.
-- A command-line tool, `quantkld`, that sends the fingerprint's tokens to your server and scores the returned probabilities. Supported: vLLM, SGLang and TensorRT-LLM; llama.cpp's server if an experimental mode passes testing.
-- Reference fingerprints for about six models, including at least one 100B-class model, and about 60 measured quants across FP8, NVFP4, AWQ, GPTQ, AutoRound and GGUF. EXL3 and MLX wait until a server returns the probabilities needed.
-- A static results page, with the results table at the top of this README.
-- Result submissions by pull request, validated in CI.
+- `quantkld record` records the full-precision model's token probabilities on a versioned prompt set into a reference fingerprint: a JSON manifest plus Parquet files, every file checked by SHA-256 ([format](docs/FINGERPRINT-FORMAT.md)).
+- `quantkld noise-floor` scores the reference server against its own fingerprint and stores the noise floor.
+- `quantkld compare` sends the fingerprint's token ids to your server and scores the returned probabilities: top-k KLD with a tail bucket, KLD p99, top-1 agreement, perplexity ratio and coverage, with bootstrap intervals and the valid-run checks ([comparison spec](docs/specs/comparison-spec.md)).
+- Adapters for vLLM, SGLang and TensorRT-LLM in prompt mode, and llama.cpp's server in an experimental per-position mode ([adapter contract](docs/specs/server-adapter-contract.md)).
+- `quantkld probe`, `fingerprints list|fetch`, `validate` and `report` (Markdown table and static page from result files).
+
+Still to come, and needing real runs: the `core-1` prompt set, reference fingerprints for about six models including at least one 100B-class model, about 60 measured quants across FP8, NVFP4, AWQ, GPTQ, AutoRound and GGUF, the published results page and the results table at the top of this README. EXL3 and MLX wait until a server returns the probabilities needed.
 
 A small difference in token probabilities does not prove equal quality on real tasks. The tables will say so.
 
-## Planned usage
+## Install
 
-Planned, not built. You start your quant on a supported server, then point the tool at that server and at a published fingerprint. The tool sends the same tokens, compares the returned probabilities with the fingerprint and writes a result file you can submit to the tables. The draft commands are in the [CLI spec](docs/specs/cli-spec.md) and the method in [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
+`quantkld` is not on PyPI yet. Install from source with [uv](https://docs.astral.sh/uv/) and Python 3.11 or later:
 
-Planned example, not built: `quantkld compare --fingerprint qwen3-32b@core-1 --server vllm --base-url http://localhost:8000/v1 --model my-quant`
+```sh
+git clone https://github.com/Lourdhu02/llm-quantization-quality.git
+cd llm-quantization-quality
+uv sync
+uv run quantkld --help
+```
+
+## Usage
+
+Start your quant on a supported server, then check what the server returns:
+
+```sh
+uv run quantkld probe --base-url http://localhost:8000/v1 --model my-quant
+```
+
+Compare it with a fingerprint. No fingerprint is published yet, so `--fingerprint` takes a local fingerprint directory until the index lists one by id, such as `qwen3-32b@core-1`:
+
+```sh
+uv run quantkld compare --fingerprint ./qwen3-32b@core-1 \
+  --server vllm --base-url http://localhost:8000/v1 --model my-quant \
+  --quant-format AWQ --quant-source example-org/Qwen3-32B-AWQ@abc1234 \
+  --hardware "1x RTX 4090, CUDA 12.8" --submitter your-github-handle --out "results/qwen3-32b@core-1/"
+```
+
+This writes one result file, prints a summary per prompt group and exits with code 0 for a valid run or 5 for a run that finished but is not valid. Other exit codes are in the [CLI spec](docs/specs/cli-spec.md#exit-codes). The server address and API key (read from the variable named by `--api-key-env`) are never written to the result.
+
+Check a result file before submitting it, the same way CI does:
+
+```sh
+uv run quantkld validate "results/qwen3-32b@core-1/qwen3-32b__awq__qwen3-32b-awq__vllm__2026-12-20.json"
+```
+
+The maintainer records references with `quantkld record` and `quantkld noise-floor`; see the [CLI spec](docs/specs/cli-spec.md). [prompts/example-1/](prompts/example-1/README.md) is a tiny synthetic prompt set for trying the commands; it is never used for published numbers.
 
 ## How to help now
 
 - Tell us what logprobs your server returns. Research read the source of vLLM, SGLang, TensorRT-LLM, llama.cpp's server, Ollama, the mlx-lm server, TabbyAPI and LM Studio ([findings](docs/research/technical-server-logprobs.md)); live reports from those servers are welcome in [Discussions](https://github.com/Lourdhu02/llm-quantization-quality/discussions), with server version, how many alternatives it returns and whether prompt-token logprobs are available.
+- Try the tool against your own server with `quantkld probe` and report what it finds.
 - Review the drafts: [specs](docs/specs/README.md), [fingerprint format](docs/FINGERPRINT-FORMAT.md), [methodology](docs/METHODOLOGY.md) and [results policy](docs/RESULTS.md). Each lists open questions.
 - Request a quant format with the quant format issue form.
 

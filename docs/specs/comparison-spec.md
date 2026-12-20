@@ -1,6 +1,6 @@
 # Comparison spec
 
-**Status: Draft, v0.1, 18 December 2026.** Metric choice: [ADR 0007](../adr/0007-top-k-kld-metric.md). Evidence: [technical-metrics.md](../research/technical-metrics.md), [technical-determinism.md](../research/technical-determinism.md).
+**Status: Draft, v0.1, 18 December 2026; implemented in `src/quantkld/compare/`.** Metric choice: [ADR 0007](../adr/0007-top-k-kld-metric.md). Evidence: [technical-metrics.md](../research/technical-metrics.md), [technical-determinism.md](../research/technical-determinism.md).
 
 ## Inputs
 
@@ -17,6 +17,8 @@
 6. Floor any quant probability at 1e-12 before taking its log, and count floors.
 7. Top-1 agreement: whether the quant's highest-probability id equals the reference's.
 8. Log probability of the actual next token, on both sides, for the perplexity ratio.
+
+If the quant's reply does not include the actual next token (possible in per-position mode), the position is left out of the perplexity ratio on both sides and counted as `actual_missing`. A quant logprob for the actual token below log(1e-12) is floored and counted like any other floor.
 
 All arithmetic in float64. Moving missing ids into both tails keeps the value a valid lower bound on full KLD. [V] https://github.com/saqlain2204/quantgap/blob/main/docs/method.md
 
@@ -39,7 +41,7 @@ A result is valid only if all of these hold. Thresholds are *provisional*.
 |---|---|---|
 | Fingerprint integrity | Manifest and every file match their SHA-256; format version supported | 6 |
 | Prompt set | Prompt-set version and SHA-256 match the fingerprint | 4 |
-| Tokenizer | The server tokenises the fingerprint's probe text to the same ids | 4 |
+| Tokenizer | The server tokenises the fingerprint's probe text to the same ids; servers without a tokenize endpoint (TensorRT-LLM) are recorded as `unavailable` and not stopped | 4 |
 | Completeness | Every prompt returned; no position missing | 5 |
 | Effective k | The server returned at least 20 alternatives per position, or scored named ids | 3 |
 | Coverage | At least 0.95 overall | 5 |

@@ -1,6 +1,17 @@
 # Testing
 
-There are no tests yet. This is the policy the first code must follow. Run tests with `uv run pytest`; see [DEVELOPMENT.md](DEVELOPMENT.md).
+Run tests with `uv run pytest`; see [DEVELOPMENT.md](DEVELOPMENT.md).
+
+## Current tests
+
+| Folder | What it covers |
+|---|---|
+| `tests/unit/` | Checksums, JSON field checks, prompt-set loading, fingerprint writer and reader (tampered files, size limits, format versions, extension types, pickle in place of Parquet), metrics (hand-computed values, the tail rule, floors, the lower-bound property), aggregation and bootstrap, result validation, tables and the static page |
+| `tests/integration/` | Each adapter, the probe, the run cache, the recorder and noise floor, the fingerprint index and fetch, and every CLI command end to end |
+| `tests/synthetic.py` | Random reference distributions from fixed seeds and tiny fingerprints written to `tmp_path` |
+| `tests/fake_servers.py` | Simulated vLLM, SGLang, TensorRT-LLM and llama.cpp servers behind `httpx.MockTransport`, shaped like each server's documented reply, driven by a deterministic synthetic model |
+
+No test uses a real model, server, tokenizer or the network. The simulated replies follow the response shapes read from each server's source code; they are not recorded fixtures. Recorded fixtures from real servers, as required below, are added after the week-38 test.
 
 ## Kinds of test
 

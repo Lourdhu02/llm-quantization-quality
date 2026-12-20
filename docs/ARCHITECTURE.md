@@ -1,6 +1,6 @@
 # Architecture
 
-**Status: Proposed, revised after research on 18 December 2026.** The design from [PLAN.md](../PLAN.md), updated with [docs/research/](research/README.md). It will be revised again by ADR after the week-38 test.
+**Status: Implemented in 0.1.0.dev0, not yet validated against real servers.** The design from [PLAN.md](../PLAN.md), updated with [docs/research/](research/README.md) on 18 December 2026. It will be revised again by ADR after the week-38 test.
 
 ## Goal
 
@@ -53,16 +53,16 @@ A JSON result file per run with the metadata in [RESULTS.md](RESULTS.md), and a 
 
 ## Folders and modules
 
-Planned layout. Each folder has a README saying what will go there.
+Code folders hold the `quantkld` package; data folders keep a README that states their rules.
 
 | Folder | Component | Spec |
 |---|---|---|
-| [src/quantkld/promptset/](../src/quantkld/promptset/) | Prompt set loading | [prompt-set-spec.md](specs/prompt-set-spec.md) |
-| [src/quantkld/servers/](../src/quantkld/servers/) | Server adapters and capability probe | [server-adapter-contract.md](specs/server-adapter-contract.md) |
+| [src/quantkld/promptset/](../src/quantkld/promptset/) | Prompt-set loading and SHA-256 over canonical JSON | [prompt-set-spec.md](specs/prompt-set-spec.md) |
+| [src/quantkld/servers/](../src/quantkld/servers/) | HTTP client, one adapter per server, capability probe | [server-adapter-contract.md](specs/server-adapter-contract.md) |
 | [src/quantkld/recorder/](../src/quantkld/recorder/) | Reference recorder and noise floor | [comparison-spec.md](specs/comparison-spec.md) |
-| [src/quantkld/fingerprint/](../src/quantkld/fingerprint/) | Fingerprint read, write and verify | [FINGERPRINT-FORMAT.md](FINGERPRINT-FORMAT.md) |
-| [src/quantkld/compare/](../src/quantkld/compare/) | Scoring and valid-run checks | [comparison-spec.md](specs/comparison-spec.md) |
-| [src/quantkld/report/](../src/quantkld/report/) | Result files, tables, static page | [RESULTS.md](RESULTS.md) |
+| [src/quantkld/fingerprint/](../src/quantkld/fingerprint/) | Fingerprint read, write and verify; index and fetch | [FINGERPRINT-FORMAT.md](FINGERPRINT-FORMAT.md) |
+| [src/quantkld/compare/](../src/quantkld/compare/) | Per-position metrics, aggregation, valid-run checks, resumable runs | [comparison-spec.md](specs/comparison-spec.md) |
+| [src/quantkld/report/](../src/quantkld/report/) | Result files, validation, tables, static page | [RESULTS.md](RESULTS.md) |
 | [src/quantkld/cli/](../src/quantkld/cli/) | The `quantkld` command | [cli-spec.md](specs/cli-spec.md) |
 | [prompts/](../prompts/README.md) | Published prompt sets | [prompt-set-spec.md](specs/prompt-set-spec.md) |
 | [fingerprints/](../fingerprints/README.md) | Fingerprint index and cards, not the files | [FINGERPRINT-FORMAT.md](FINGERPRINT-FORMAT.md) |
@@ -72,6 +72,17 @@ Planned layout. Each folder has a README saying what will go there.
 | [tests/](../tests/) | Unit, integration and fixtures | [TESTING.md](TESTING.md) |
 | [examples/](../examples/README.md) | Walkthroughs | [cli-spec.md](specs/cli-spec.md) |
 | [scripts/](../scripts/README.md) | Maintainer helpers | [MAINTAINING.md](MAINTAINING.md) |
+
+Shared modules at the package root: `errors.py` (exit codes and error types), `checksums.py`, `jsonfields.py` (typed reading of untrusted JSON) and `cache.py` (cache location, `QUANTKLD_CACHE` overrides it).
+
+Dependency direction: `cli` uses every other module. `recorder` uses `servers`, `fingerprint`, `promptset` and, for the noise floor, `compare`. `compare` uses `servers` and `fingerprint`. `report` uses `compare` and `fingerprint`. `servers` depends only on the shared modules. Runtime dependencies are `httpx` and `pyarrow` (14.0.1 or later).
+
+## How a comparison runs
+
+1. Load the fingerprint: check the manifest against its published SHA-256, the format version, every file's size and SHA-256, the Parquet schemas (no extension types) and the row counts, then the records themselves.
+2. Check the server's tokenizer on the fingerprint's probe text where the server has a tokenize endpoint; a different result stops the run with exit code 4.
+3. Send each prompt's token ids through the adapter, one request per prompt (prompt mode) or per scored position (per-position mode), with `--concurrency` requests in flight. Each prompt's reply is cached, so an interrupted run resumes.
+4. Score every position, aggregate per group and overall, apply the valid-run checks and write the result file.
 
 ## Trust boundaries
 

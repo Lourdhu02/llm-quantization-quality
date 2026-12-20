@@ -1,6 +1,6 @@
 # Contributing
 
-This project is pre-release. There is no code yet, so the most useful help right now is evidence about inference servers and review of the draft documents. Read [PLAN.md](PLAN.md) and [ROADMAP.md](ROADMAP.md) first.
+This project is pre-release. The v0.1 code exists but has not been run against real servers yet, so the most useful help right now is evidence about inference servers, `quantkld probe` reports from your own server and review of the draft documents. Read [PLAN.md](PLAN.md) and [ROADMAP.md](ROADMAP.md) first.
 
 ## Ways to help before code exists
 

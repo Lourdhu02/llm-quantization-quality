@@ -1,6 +1,6 @@
 # Server adapter contract
 
-**Status: Draft, v0.1, 18 December 2026.** Supported servers: [ADR 0009](../adr/0009-supported-servers-v0-1.md). Evidence: [technical-server-logprobs.md](../research/technical-server-logprobs.md).
+**Status: Draft, v0.1, 18 December 2026; implemented in `src/quantkld/servers/`, tested only against simulated replies.** Supported servers: [ADR 0009](../adr/0009-supported-servers-v0-1.md). Evidence: [technical-server-logprobs.md](../research/technical-server-logprobs.md).
 
 An adapter turns one server family's API into the form the comparison needs. It never loads model files.
 
@@ -51,3 +51,16 @@ To be confirmed by the week-38 test. Parameter names are from source code read o
 | LM Studio | `top_logprobs` only on `/v1/responses`; prompt logprobs not found |
 
 A new adapter needs an issue with `probe` output from a real server, an ADR if it adds a mode, and fixtures.
+
+## Implementation notes for 0.1.0.dev0
+
+These follow the request and reply shapes read from each server's source; the week-38 test confirms or corrects them.
+
+| Adapter | Notes |
+|---|---|
+| `vllm` | Reads `choices[0].prompt_logprobs`, a list with one object per prompt token keyed by token id. Entries with a `rank` above k (the actual token) do not count towards the returned k. Tokenises through `/tokenize`, with `messages`, `add_generation_prompt` and `continue_final_message` for chat prompts. |
+| `sglang` | Sends `token_ids_logprob_rows` with one row per input position (empty where nothing is scored) and `top_logprobs_num: k`; reads `meta_info.input_token_logprobs`, `input_top_logprobs` and `input_token_ids_logprobs`. Tokenises text through `/tokenize`; chat tokenisation is not available. |
+| `trtllm` | Sends `echo: true` and `return_tokens_as_token_ids: true`; refuses a reply whose keys are decoded strings, because the contract needs token ids. No tokenize endpoint. |
+| `llamacpp` | Sends `temperature: -1`, so `n_probs` reports a plain softmax of the logits; reads `completion_probabilities[0].top_logprobs` (or `top_probs`, converted to logs). The actual token's logprob is known only when it is among the returned alternatives. |
+
+Every adapter sends token ids, never text, applies no chat template, maps transport failures and HTTP errors to exit code 3, and keeps host names out of its error messages.
