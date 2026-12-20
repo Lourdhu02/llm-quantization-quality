@@ -58,7 +58,7 @@ Planned layout. Each folder has a README saying what will go there.
 | Folder | Component | Spec |
 |---|---|---|
 | [src/quantkld/promptset/](../src/quantkld/promptset/) | Prompt set loading | [prompt-set-spec.md](specs/prompt-set-spec.md) |
-| [src/quantkld/servers/](../src/quantkld/servers/README.md) | Server adapters and capability probe | [server-adapter-contract.md](specs/server-adapter-contract.md) |
+| [src/quantkld/servers/](../src/quantkld/servers/) | Server adapters and capability probe | [server-adapter-contract.md](specs/server-adapter-contract.md) |
 | [src/quantkld/recorder/](../src/quantkld/recorder/README.md) | Reference recorder and noise floor | [comparison-spec.md](specs/comparison-spec.md) |
 | [src/quantkld/fingerprint/](../src/quantkld/fingerprint/) | Fingerprint read, write and verify | [FINGERPRINT-FORMAT.md](FINGERPRINT-FORMAT.md) |
 | [src/quantkld/compare/](../src/quantkld/compare/README.md) | Scoring and valid-run checks | [comparison-spec.md](specs/comparison-spec.md) |
